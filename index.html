@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e4d3c">
+<title>Fruit Merge: Bazaar King</title>
+<link rel="icon" href="assets/icon-512.png">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="840" height="1480"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hidden">
+    <div id="hudTop">
+      <button id="pauseBtn" class="iconBtn" aria-label="Pause">❚❚</button>
+      <div id="scoreBox"><small>SCORE</small><b id="score">0</b></div>
+      <div id="bestBox"><small>BEST</small><b id="best">0</b></div>
+      <div class="coinPill"><span class="coinIcon">●</span><b id="coinsHud">0</b></div>
+    </div>
+    <div id="dailyBar" class="hidden"><span id="dailyBarText"></span><div id="dailyTrack"><div id="dailyFill"></div></div></div>
+    <div id="targetHint" class="hidden"></div>
+    <div id="powerBar">
+      <button class="powerBtn" id="powRemove"><span class="powIcon">✂</span><span>Remove</span><b class="powCount" id="cntRemove">1</b></button>
+      <button class="powerBtn" id="powShake"><span class="powIcon">≋</span><span>Shake</span><b class="powCount" id="cntShake">1</b></button>
+      <button class="powerBtn" id="powBomb"><span class="powIcon">✹</span><span>Bomb</span><b class="powCount" id="cntBomb">1</b></button>
+      <div id="nextBox"><small>NEXT</small><canvas id="nextCanvas" width="96" height="96"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Home -->
+  <div id="home" class="overlay">
+    <div class="awning"></div>
+    <div class="lanterns"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="homeTop">
+      <div class="coinPill"><span class="coinIcon">●</span><b id="coinsHome">0</b></div>
+      <button id="homeSettings" class="iconBtn" aria-label="Settings">⚙</button>
+    </div>
+    <div class="logo">
+      <div class="logoSmall">✦ THE GREAT ✦</div>
+      <h1>FRUIT<br>MERGE</h1>
+      <div class="ribbon">BAZAAR KING</div>
+    </div>
+    <canvas id="homeFruits" width="760" height="190"></canvas>
+    <div id="dailyCard">
+      <div class="dailyHead"><span>📅 DAILY CHALLENGE</span><b id="dailyState"></b></div>
+      <div id="dailyLabel"></div>
+      <div id="dailyTrack2"><div id="dailyFill2"></div></div>
+      <small id="dailyReward"></small>
+    </div>
+    <button id="playBtn" class="btn big green">▶&nbsp; PLAY</button>
+    <button id="dailyBtn" class="btn big gold">📅&nbsp; DAILY CHALLENGE</button>
+    <div class="btnRow">
+      <button id="howBtn" class="btn blue">How to Play</button>
+      <button id="evoBtn" class="btn blue">Evolution</button>
+    </div>
+    <div id="homeBest"></div>
+    <div class="bannerSpace"></div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause" class="overlay dim hidden"><div class="card">
+    <h2>PAUSED</h2>
+    <button id="resumeBtn" class="btn big green">▶ Resume</button>
+    <button id="restartBtn" class="btn big gold">↻ Restart</button>
+    <button id="pauseSettings" class="btn big blue">⚙ Settings</button>
+    <button id="pauseHome" class="btn big red">⌂ Home</button>
+  </div></div>
+
+  <!-- Settings -->
+  <div id="settings" class="overlay dim hidden"><div class="card">
+    <h2>SETTINGS</h2>
+    <button id="setMusic" class="btn big blue"></button>
+    <button id="setSfx" class="btn big blue"></button>
+    <button id="setHaptics" class="btn big blue"></button>
+    <button id="settingsDone" class="btn big green">Done</button>
+    <p class="version">Fruit Merge: Bazaar King · Version 1.0.0</p>
+  </div></div>
+
+  <!-- How to play -->
+  <div id="howto" class="overlay dim hidden"><div class="card wide">
+    <h2>HOW TO PLAY</h2>
+    <ul class="howList">
+      <li>👆 <b>Drag</b> to aim, <b>release</b> to drop the fruit into the crate.</li>
+      <li>🍋 Two matching fruits <b>merge</b> into the next, bigger fruit.</li>
+      <li>🍉 Grow all the way to the crowned <b>Watermelon</b> — the Bazaar King!</li>
+      <li>⚠️ If fruits pile above the <b>red line</b> too long, the game ends.</li>
+      <li>✂ <b>Remove</b>, ≋ <b>Shake</b> and ✹ <b>Bomb</b> power-ups save you in a jam.</li>
+      <li>📅 Finish the <b>Daily Challenge</b> for bonus coins every day.</li>
+    </ul>
+    <button class="btn big green closeModal">Got it!</button>
+  </div></div>
+
+  <!-- Evolution -->
+  <div id="evolution" class="overlay dim hidden"><div class="card wide">
+    <h2>FRUIT EVOLUTION</h2>
+    <div id="evoGrid"></div>
+    <button class="btn big green closeModal">Close</button>
+  </div></div>
+
+  <!-- Get power-up -->
+  <div id="getPower" class="overlay dim hidden"><div class="card">
+    <h2 id="getPowerTitle">POWER-UP</h2>
+    <p id="getPowerText" class="cardText"></p>
+    <button id="buyPower" class="btn big gold"></button>
+    <button id="adPower" class="btn big green">▶ Watch ad · +1 free</button>
+    <button class="btn big blue closeModal">Cancel</button>
+  </div></div>
+
+  <!-- Game over -->
+  <div id="gameover" class="overlay dim hidden"><div class="card">
+    <h2>CRATE FULL!</h2>
+    <div id="finalScore"></div>
+    <div id="finalInfo" class="cardText"></div>
+    <button id="reviveBtn" class="btn big gold"></button>
+    <button id="againBtn" class="btn big green">↻ Play Again</button>
+    <button id="overHome" class="btn big blue">⌂ Home</button>
+  </div></div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body></html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fruit Merge: Bazaar King</string>
+    <string name="title_activity_main">Fruit Merge: Bazaar King</string>
+    <string name="package_name">com.tanvir.fruitmerge</string>
+    <string name="custom_url_scheme">com.tanvir.fruitmerge</string>
+</resources>

@@ -1,0 +1,16 @@
+{
+  "android": {
+    "allowMixedContent": false
+  },
+  "appId": "com.tanvir.fruitmerge",
+  "appName": "Fruit Merge: Bazaar King",
+  "backgroundColor": "#0E4D3C",
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#0E4D3C",
+      "launchShowDuration": 800,
+      "showSpinner": false
+    }
+  },
+  "webDir": "dist"
+}
