@@ -4,8 +4,7 @@
 // granted ONLY on SDK COMPLETED, next preloaded after each show.
 // Interstitial: game-over restart/home, frequency-capped. Web: safe no-op.
 //
-// >>> PARENT: after creating the Unity project, paste the real Android
-// >>> Game ID into UNITY_GAME_ID below (the ONLY place it lives).
+// Unity project created 2026-12-26; Game ID below is the real Android ID.
 import { audio } from './audio.js';
 
 export const UNITY_GAME_ID = '800559862'; // Fruit Merge: Bazaar King (Unity project 2bbd57a1-449a-46a7-91df-2bcc3d66797f)
@@ -15,13 +14,15 @@ export const PLACEMENTS = {
   rewarded: 'BP_Rewarded_Android',
   interstitial: 'BP_Interstitial_Android',
 };
-const BANNER_SCREENS = new Set(['home', 'settings', 'evolution', 'howto', 'gameover']);
+const BANNER_SCREENS = new Set(['home', 'levels', 'tasks', 'checkin', 'settings',
+  'evolution', 'howto', 'gameover', 'levelwin', 'levelfail', 'pause']);
 const INTERSTITIAL_MIN_GAP_MS = 90000;
 const INTERSTITIAL_EVERY_GAMES = 2;
 
 let plugin = null, native = false, initialized = false, initPromise = null, attempts = 0;
 let ready = { rewarded: false, interstitial: false };
 let bannerWanted = false, bannerState = 'idle', bannerRetryTimer = null;
+let bannerError = '', bannerLoadTimer = null;
 let gamesFinished = 0, lastInterstitialAt = 0, rewardedThisGame = false;
 const listeners = [];
 
@@ -70,9 +71,12 @@ function wire() {
     if (d.placementId === PLACEMENTS.interstitial) ready.interstitial = true;
     emit();
   });
-  plugin.addListener('bannerLoaded', () => { bannerState = 'shown'; clearTimeout(bannerRetryTimer); emit(); });
+  plugin.addListener('bannerLoaded', () => { bannerState = 'shown'; bannerError = '';
+    clearTimeout(bannerRetryTimer); clearTimeout(bannerLoadTimer); emit(); });
   plugin.addListener('bannerShown', () => { bannerState = 'shown'; emit(); });
-  plugin.addListener('bannerFailedToLoad', () => { bannerState = 'failed'; scheduleBannerRetry(); emit(); });
+  plugin.addListener('bannerFailedToLoad', d => { bannerState = 'failed';
+    bannerError = (d && d.message) || 'no fill';
+    clearTimeout(bannerLoadTimer); scheduleBannerRetry(); emit(); });
   plugin.addListener('adFailedToLoad', d => {
     if (!d) return;
     if (d.placementId === PLACEMENTS.rewarded) ready.rewarded = false;
@@ -90,11 +94,21 @@ function applyBanner() {
   if (!native || !plugin || !idReady()) return;
   if (bannerWanted && initialized && bannerState !== 'shown' && bannerState !== 'loading') {
     bannerState = 'loading'; emit();
+    // Load watchdog: if Unity never answers, force a fresh banner view.
+    clearTimeout(bannerLoadTimer);
+    bannerLoadTimer = setTimeout(() => {
+      if (bannerState !== 'loading') return;
+      bannerState = 'failed'; bannerError = 'load timeout';
+      try { plugin.hideBanner(); } catch {}
+      scheduleBannerRetry(); emit();
+    }, 20000);
     plugin.showBanner({ placementId: PLACEMENTS.banner })
-      .then(() => { if (bannerState === 'loading') bannerState = 'shown'; emit(); })
-      .catch(() => { bannerState = 'failed'; scheduleBannerRetry(); emit(); });
+      .then(() => { clearTimeout(bannerLoadTimer);
+        if (bannerState === 'loading') bannerState = 'shown'; emit(); })
+      .catch(e => { clearTimeout(bannerLoadTimer); bannerState = 'failed';
+        bannerError = (e && e.message) || 'no fill'; scheduleBannerRetry(); emit(); });
   } else if (!bannerWanted && (bannerState === 'shown' || bannerState === 'loading')) {
-    bannerState = 'hidden'; clearTimeout(bannerRetryTimer);
+    bannerState = 'hidden'; clearTimeout(bannerRetryTimer); clearTimeout(bannerLoadTimer);
     try { plugin.hideBanner(); } catch {}
     emit();
   }
@@ -163,4 +177,15 @@ export async function maybeShowInterstitial() {
     lastInterstitialAt = Date.now(); preload('interstitial');
     return !!(r && r.completed);
   } catch { preload('interstitial'); return false; }
+}
+
+// Honest banner status for the Settings test line (remove before final publish).
+export function bannerStatus() {
+  if (!native) return 'Banner: web build (no ads)';
+  if (!initialized) return 'Banner: ads initializing…';
+  if (bannerState === 'shown') return 'Banner: shown ✓';
+  if (bannerState === 'loading') return 'Banner: loading…';
+  if (bannerState === 'failed')
+    return `Banner: no fill — retrying${bannerError ? ` (${bannerError})` : ''}`;
+  return 'Banner: ' + bannerState;
 }
