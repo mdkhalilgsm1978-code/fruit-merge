@@ -50,3 +50,6 @@ Publish gate: Tanvir tests the APK first; publish only after his OK.
 
 ## v1.1.0 (2026-12-26)
 AI art (logo/background/fruit sprites/icon), 50 timed levels, daily tasks, daily check-in, rewarded free coins, banner watchdog + reserved space, tall-phone canvas fix, score rebalance (old best resets, coins preserved). Unity Game ID 800559862. Publish only after Tanvir tests and OKs.
+
+## v1.1.1 (2026-12-26)
+Final publish build: Settings banner-status debug line removed, version bump only. Tanvir approved publishing (itch.io + CrazyGames) and Fruit Merge replaces Sheru Bhai in Tanvir Games reel rotation.

@@ -1,4 +1,4 @@
-// Fruit Merge: Bazaar King v1.1.0 — levels (timed target), classic mode,
+// Fruit Merge: Bazaar King v1.1.1 — levels (timed target), classic mode,
 // daily tasks, daily check-in, rewarded free coins, AI art sprites/background.
 import { FRUITS, MERGE_SCORE, POWERUPS, REVIVE_COIN_COST, FREE_COINS_AMOUNT,
   EXTRA_TIME_SECONDS, LEVEL_COUNT, levelConfig, starsForTime,
@@ -9,7 +9,7 @@ import { FRUITS, MERGE_SCORE, POWERUPS, REVIVE_COIN_COST, FREE_COINS_AMOUNT,
 import { drawFruit, fruitSpriteUrl } from './fruits.js';
 import { audio } from './audio.js';
 import { initAds, adsOnScreen, showRewarded, rewardedReady,
-  noteGameFinished, maybeShowInterstitial, onAdsChange, bannerStatus } from './ads.js';
+  noteGameFinished, maybeShowInterstitial, onAdsChange } from './ads.js';
 
 const $ = id => document.getElementById(id);
 const W = 420;
@@ -890,7 +890,6 @@ function refreshSettings() {
   $('setMusic').textContent = `🎵 Music: ${save.settings.music ? 'ON' : 'OFF'}`;
   $('setSfx').textContent = `🔊 Sound FX: ${save.settings.sfx ? 'ON' : 'OFF'}`;
   $('setHaptics').textContent = `📳 Vibration: ${save.settings.haptics ? 'ON' : 'OFF'}`;
-  $('bannerStatus').textContent = bannerStatus();
 }
 on('setMusic', () => {
   save.settings.music = !save.settings.music; persist();
